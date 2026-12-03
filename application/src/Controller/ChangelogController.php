@@ -13,7 +13,6 @@ use App\Entity\User;
 use App\Repository\ChangelogRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -31,14 +30,12 @@ class ChangelogController extends AbstractController
 
     #[Route(path: '/update-seen', name: 'update_seen', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function updateSeen(EntityManagerInterface $entityManager): Response
+    public function updateSeen(EntityManagerInterface $entityManager): void
     {
         /** @var User $user */
         $user = $this->getUser();
         $user->setLastChangelogSeenAt(new \DateTime());
 
         $entityManager->flush();
-
-        return new JsonResponse('ok');
     }
 }

@@ -19,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/print-request', name: 'print_request_')]
@@ -134,7 +135,10 @@ class PrintRequestController extends AbstractController
 
     #[Route(path: '/{id}', name: 'delete', methods: ['DELETE'])]
     #[IsGranted('ROLE_TEAM_MEMBER')]
-    public function delete(Request $request, PrintRequest $printRequest): Response
+    #[IsCsrfTokenValid(static function (array $args, Request $request): string {
+        return 'delete-print-request-' . $request->attributes->getString('id');
+    })]
+    public function delete(PrintRequest $printRequest): Response
     {
         $this->assertUser($printRequest);
 
@@ -142,10 +146,8 @@ class PrintRequestController extends AbstractController
             throw $this->createNotFoundException('Print request is not deletable');
         }
 
-        if ($this->isCsrfTokenValid('delete-print-request-' . $printRequest->getId(), (string) $request->request->get('_token'))) {
-            $this->entityManager->remove($printRequest);
-            $this->entityManager->flush();
-        }
+        $this->entityManager->remove($printRequest);
+        $this->entityManager->flush();
 
         return $this->redirectToRoute('print_request_index');
     }

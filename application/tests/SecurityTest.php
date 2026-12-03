@@ -92,4 +92,29 @@ class SecurityTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseUri($crawler, '/dashboard');
     }
+
+    public function testLogout(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $this->createUser('anakin');
+        $this->logIn($client, 'anakin');
+
+        // A GET on the logout path does not log the user out
+        $client->request('GET', '/logout');
+        $crawler = $client->request('GET', '/dashboard');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, '/dashboard');
+
+        $crawler = $client->submitForm('nav.logout');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, '/');
+
+        $crawler = $client->request('GET', '/dashboard');
+
+        $this->assertResponseUri($crawler, self::LOGIN_URL);
+    }
 }

@@ -1,0 +1,21 @@
+# Static pages rendered without controller. Keep the locale prefixes in sync with config/routes.yaml
+home_index:
+    path:
+        en: /
+        fr: /fr/
+    methods: GET
+    template: home/index.html.twig
+
+home_terms:
+    path:
+        en: /terms
+        fr: /fr/terms
+    methods: GET
+    template: home/terms.html.twig
+
+home_privacy:
+    path:
+        en: /privacy
+        fr: /fr/privacy
+    methods: GET
+    template: home/privacy.html.twig

@@ -13,30 +13,20 @@ use App\Entity\Changelog;
 use App\Entity\User;
 use App\Repository\ChangelogRepository;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class ChangelogExtension extends AbstractExtension
+final readonly class ChangelogExtension
 {
-    private readonly TokenStorageInterface $tokenStorage;
-    private readonly ChangelogRepository $changelogRepository;
-
-    public function __construct(TokenStorageInterface $tokenStorage, ChangelogRepository $changelogRepository)
-    {
-        $this->tokenStorage = $tokenStorage;
-        $this->changelogRepository = $changelogRepository;
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('get_new_changelogs', [$this, 'getNew']),
-        ];
+    public function __construct(
+        private TokenStorageInterface $tokenStorage,
+        private ChangelogRepository $changelogRepository,
+    ) {
     }
 
     /**
      * @return Changelog[]
      */
+    #[AsTwigFunction('get_new_changelogs')]
     public function getNew(): array
     {
         $token = $this->tokenStorage->getToken();
