@@ -10,7 +10,7 @@
         "doctrine/doctrine-bundle": "^3",
         "doctrine/doctrine-migrations-bundle": "^4",
         "doctrine/orm": "^3",
-        "easycorp/easyadmin-bundle": "^4",
+        "easycorp/easyadmin-bundle": "^5",
         "knplabs/knp-paginator-bundle": "^v6.10.0",
         "pyrech/gcode-estimator": "^1.0",
         "symfony/asset": "*",
@@ -35,14 +35,14 @@
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/intl-extra": "^3.1",
         "twig/twig": "^2.12|^3.0",
-        "vich/uploader-bundle": "^v2.9.2",
-        "webmozart/assert": "^1.10"
+        "vich/uploader-bundle": "^v3.0.0",
+        "webmozart/assert": "^2.5"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^v8.6.0",
         "friendsofphp/php-cs-fixer": "^3.5",
-        "phpunit/phpunit": "^12.5",
-        "rector/rector": "^0.17",
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9",
         "symfony/browser-kit": "*",
         "symfony/css-selector": "*",
         "symfony/debug-bundle": "*",
