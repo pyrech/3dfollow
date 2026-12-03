@@ -2,15 +2,13 @@
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "^8.5",
+        "php": "^8.6",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "ext-zip": "^1.15",
-        "composer/package-versions-deprecated": "1.11.99.5",
-        "doctrine/annotations": "^1.0",
-        "doctrine/doctrine-bundle": "^2",
-        "doctrine/doctrine-migrations-bundle": "^3",
-        "doctrine/orm": "^2",
+        "ext-zip": "*",
+        "doctrine/doctrine-bundle": "^3",
+        "doctrine/doctrine-migrations-bundle": "^4",
+        "doctrine/orm": "^3",
         "easycorp/easyadmin-bundle": "^4",
         "knplabs/knp-paginator-bundle": "^v6.10.0",
         "pyrech/gcode-estimator": "^1.0",
@@ -21,9 +19,9 @@
         "symfony/form": "*",
         "symfony/framework-bundle": "*",
         "symfony/intl": "*",
-        "symfony/monolog-bundle": "^3.1",
+        "symfony/lock": "*",
+        "symfony/monolog-bundle": "^4",
         "symfony/polyfill-uuid": "^1.14",
-        "symfony/proxy-manager-bridge": "*",
         "symfony/rate-limiter": "*",
         "symfony/runtime": "*",
         "symfony/security-bundle": "*",
@@ -95,7 +93,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "7.4.*"
+            "require": "8.2.*"
         }
     }
 }

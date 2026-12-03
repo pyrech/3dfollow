@@ -26,7 +26,7 @@ class Changelog
     /**
      * @var string[]
      */
-    #[ORM\Column(type: 'array')]
+    #[ORM\Column(type: 'json')]
     private array $items = [];
 
     public function __construct()
