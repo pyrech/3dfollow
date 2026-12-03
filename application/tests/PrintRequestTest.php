@@ -109,7 +109,7 @@ class PrintRequestTest extends WebTestCase
         $this->assertSelectorTextNotContains('td', 'nice request');
     }
 
-    public function testPrintedRequestNotUpdatable()
+    public function testPrintedRequestNotUpdatable(): void
     {
         // @todo
         $this->markTestSkipped();

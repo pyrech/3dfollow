@@ -26,7 +26,7 @@
                                 {% if usagePercentage == 0 %}
                                     {{ 'filament.index.full'|trans }}
                                 {% else %}
-                                    {{ 'filament.index.usage'|trans({'weightPercentage': usagePercentage|number_format(0), 'weightRemaining': weightRemaining|number_format(0)}) }}
+                                    {{ 'filament.index.usage'|trans({weightPercentage: usagePercentage|number_format(0), weightRemaining: weightRemaining|number_format(0)}) }}
                                 {% endif %}
                             </div>
                             <div class="col-md-6">
@@ -37,7 +37,7 @@
                         </div>
                     </td>
                     <td class="text-right">
-                        <a href="{{ path('filament_edit', {'id': filament.id}) }}" class="btn btn-info"><span class="fa fa-edit"></span> {{ 'common.action.edit'|trans }}</a>
+                        <a href="{{ path('filament_edit', {id: filament.id}) }}" class="btn btn-info"><span class="fa fa-edit"></span> {{ 'common.action.edit'|trans }}</a>
                     </td>
                 </tr>
             {% else %}

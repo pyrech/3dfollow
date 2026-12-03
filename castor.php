@@ -18,12 +18,15 @@ use function Castor\variable;
 use function docker\about;
 use function docker\build;
 use function docker\docker_compose_run;
+use function docker\get_services;
 use function docker\up;
 
 // use function docker\workers_start;
 // use function docker\workers_stop;
 
-guard_min_version('0.26.0');
+defined('CASTOR_USE_CHDIR') || define('CASTOR_USE_CHDIR', true);
+
+guard_min_version('1.9.0');
 
 import(__DIR__ . '/.castor');
 
@@ -41,7 +44,10 @@ function create_default_variables(): array
         'extra_domains' => [
             "www.{$projectName}.{$tld}",
         ],
-        'php_version' => '8.5',
+        'php_version' => '8.6',
+        // Docker requires lowercase image names, but `${{ github.repository }}`
+        // (GitHub Actions) keeps the case of the owner and of the repository
+        'registry' => false !== ($registry = getenv('REGISTRY')) ? strtolower($registry) : null,
     ];
 }
 
@@ -68,27 +74,33 @@ function install(): void
 {
     io()->title('Installing the application');
 
+    if (!isset(get_services()['builder'])) {
+        io()->comment('No builder service in this stack: the application is embedded in the images, nothing to install.');
+
+        return;
+    }
+
     $basePath = sprintf('%s/application', variable('root_dir'));
 
     if (is_file("{$basePath}/composer.json")) {
         io()->section('Installing PHP dependencies');
-        docker_compose_run('composer install -n --prefer-dist --optimize-autoloader');
+        docker_compose_run(['composer', 'install', '-n', '--prefer-dist', '--optimize-autoloader']);
     }
     if (is_file("{$basePath}/yarn.lock")) {
         io()->section('Installing Node.js dependencies');
-        docker_compose_run('yarn install --frozen-lockfile');
+        docker_compose_run(['yarn', 'install', '--immutable']);
     } elseif (is_file("{$basePath}/package.json")) {
         io()->section('Installing Node.js dependencies');
 
         if (is_file("{$basePath}/package-lock.json")) {
-            docker_compose_run('npm ci');
+            docker_compose_run(['npm', 'ci']);
         } else {
-            docker_compose_run('npm install');
+            docker_compose_run(['npm', 'install']);
         }
     }
     if (is_file("{$basePath}/importmap.php")) {
         io()->section('Installing importmap');
-        docker_compose_run('bin/console importmap:install');
+        docker_compose_run(['bin/console', 'importmap:install']);
     }
 
     qa\install();
@@ -99,7 +111,7 @@ function update(bool $withTools = false): void
 {
     io()->title('Updating dependencies...');
 
-    docker_compose_run('composer update -o');
+    docker_compose_run(['composer', 'update', '-o']);
 
     if ($withTools) {
         qa\update();
@@ -111,7 +123,7 @@ function cache_clear(bool $warm = true): void
 {
     io()->title('Clearing the application cache');
 
-    docker_compose_run('rm -rf var/cache/');
+    docker_compose_run(['rm', '-rf', 'var/cache/']);
 
     if ($warm) {
         cache_warmup();
@@ -123,7 +135,7 @@ function cache_warmup(): void
 {
     io()->title('Warming the application cache');
 
-    docker_compose_run('bin/console cache:warmup', c: context()->withAllowFailure());
+    docker_compose_run(['bin/console', 'cache:warmup'], c: context()->withAllowFailure());
 }
 
 #[AsTask(description: 'Migrates database schema', namespace: 'app:db', aliases: ['migrate'])]
@@ -131,8 +143,8 @@ function migrate(): void
 {
     io()->title('Migrating the database schema');
 
-    docker_compose_run('bin/console doctrine:database:create --if-not-exists');
-    docker_compose_run('bin/console doctrine:migration:migrate -n --allow-no-migration --all-or-nothing');
+    docker_compose_run(['bin/console', 'doctrine:database:create', '--if-not-exists']);
+    docker_compose_run(['bin/console', 'doctrine:migration:migrate', '-n', '--allow-no-migration', '--all-or-nothing']);
 }
 
 #[AsTask(description: 'Loads fixtures', namespace: 'app:db', aliases: ['fixtures'])]
@@ -140,5 +152,8 @@ function fixtures(): void
 {
     // io()->title('Loads fixtures');
 
-    // docker_compose_run('bin/console doctrine:fixture:load -n');
+    // Uncomment one of them...
+    // docker_compose_run(['bin/console', 'doctrine:fixture:load', '-n']);
+    // docker_compose_run(['bin/console', 'foundry:load-fixtures', '-n']);
+    // docker_compose_run(['bin/console', 'sylius:fixture:load', '-n']);
 }
