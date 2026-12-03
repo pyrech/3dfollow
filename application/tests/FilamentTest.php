@@ -110,4 +110,21 @@ class FilamentTest extends WebTestCase
         $this->assertSelectorTextNotContains('td', 'laser filament');
         $this->assertSelectorTextNotContains('td', 'wood filament');
     }
+
+    public function testDeleteRequiresValidCsrfToken(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $filament = $this->createFilament('laser filament', $this->createUser('luke'));
+        $this->logIn($client, 'luke');
+
+        $client->request('DELETE', self::URL . '/' . $filament->getId(), ['_token' => 'invalid']);
+
+        $this->assertResponseStatusCodeSame(403);
+
+        $client->request('GET', self::URL);
+
+        $this->assertSelectorTextContains('td', 'laser filament');
+    }
 }

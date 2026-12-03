@@ -20,8 +20,6 @@ final class Version20200302220033 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('ALTER TABLE print_object ADD uuid UUID NOT NULL');
         $this->addSql('ALTER TABLE print_object ADD updated_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
         $this->addSql('ALTER TABLE print_object ADD g_code_original_name VARCHAR(255) DEFAULT NULL');
@@ -35,8 +33,6 @@ final class Version20200302220033 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('CREATE SCHEMA public');
         $this->addSql('ALTER TABLE print_object ADD file_name VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE print_object DROP uuid');

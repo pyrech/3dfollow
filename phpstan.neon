@@ -18,6 +18,8 @@ parameters:
     ignoreErrors:
         - message: '#.*#'
           path: .castor/docker.php
+        - message: '#Binary operation "\." between mixed and ''-prod'' results in an error\.#'
+          path: .castor/context.php
         - message: '#Method App\\Repository\\[a-zA-Z0-9\\_]+Repository::.*\(\) should return array\<[a-zA-Z0-9\\_]+\> but returns mixed\.#'
           path: application/src/Repository
         - message: '#Method App\\Repository\\[a-zA-Z0-9\\_]+Repository::.*\(\) should return [a-zA-Z0-9\\_]+\|null but returns mixed\.#'

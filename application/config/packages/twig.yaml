@@ -1,4 +1,6 @@
+# yaml-language-server: $schema=../schema.json
 twig:
+    file_name_pattern: '*.twig'
     default_path: '%kernel.project_dir%/templates'
     form_themes: ['common/form_theme.html.twig']
     number_format:

@@ -75,8 +75,8 @@ class PrintObject
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $printedAt;
 
-    #[ORM\Column(type: 'datetime', nullable: true)]
-    private ?\DateTimeInterface $updatedAt = null;
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     public function __construct()
     {

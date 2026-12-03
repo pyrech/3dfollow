@@ -24,6 +24,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vich\UploaderBundle\Storage\StorageInterface;
@@ -111,14 +112,15 @@ class PrintObjectController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(Request $request, PrintObject $printObject): Response
+    #[IsCsrfTokenValid(static function (array $args, Request $request): string {
+        return 'delete-print-object-' . $request->attributes->getString('id');
+    })]
+    public function delete(PrintObject $printObject): Response
     {
         $this->assertUser($printObject);
 
-        if ($this->isCsrfTokenValid('delete-print-object-' . $printObject->getId(), (string) $request->request->get('_token'))) {
-            $this->entityManager->remove($printObject);
-            $this->entityManager->flush();
-        }
+        $this->entityManager->remove($printObject);
+        $this->entityManager->flush();
 
         return $this->redirectToRoute('print_object_index');
     }

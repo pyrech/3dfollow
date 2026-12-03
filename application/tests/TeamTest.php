@@ -42,6 +42,22 @@ class TeamTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testGenerateJoinTokenWithInvalidCsrfToken(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $this->createUser('luke');
+        $this->logIn($client, 'luke');
+
+        $crawler = $client->request('POST', self::URL . '/generate-join-token', ['token' => 'invalid']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, self::URL);
+        $this->assertSelectorTextContains('#flash-messages .alert-danger', 'common.csrf_token_error');
+        $this->assertSelectorTextContains('h2', 'team.index.help.no_join_token.title');
+    }
+
     public function testJoinToken(): void
     {
         $client = static::createClient();
@@ -67,7 +83,7 @@ class TeamTest extends WebTestCase
         $this->assertSelectorTextNotContains('h2', 'team.index.help.no_join_token.title');
         $this->assertSelectorTextContains('h2', 'team.index.help.has_join_token.title');
 
-        $joinLink1 = $crawler->filter('input')->getNode(0)->attributes->getNamedItem('value')->nodeValue;
+        $joinLink1 = $crawler->filter('input[readonly]')->attr('value');
 
         $this->assertStringStartsWith('http://localhost/team/join/', $joinLink1);
 
@@ -82,7 +98,7 @@ class TeamTest extends WebTestCase
         $this->assertSelectorTextContains('h1', 'team.index.page_title');
         $this->assertSelectorTextContains('td', 'team.index.no_data');
 
-        $joinLink2 = $crawler->filter('input')->getNode(0)->attributes->getNamedItem('value')->nodeValue;
+        $joinLink2 = $crawler->filter('input[readonly]')->attr('value');
 
         $this->assertStringStartsWith('http://localhost/team/join/', $joinLink2);
         $this->assertNotSame($joinLink1, $joinLink2);

@@ -1,4 +1,4 @@
-{% set hasHeader =  app.request.attributes.get('_route') == 'home_index' %}
+{% set hasHeader = app.request.attributes.get('_route') == 'home_index' %}
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -17,7 +17,7 @@
         <link rel="alternate" href="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({_locale: 'fr'})) }}" hreflang="fr" />
         {% block stylesheets %}
             {# Run `composer require symfony/webpack-encore-bundle` to start using Symfony UX #}
-            {#} encore_entry_link_tags('app') }#}
+            {# } encore_entry_link_tags('app') } #}
 
             <!-- Latest compiled and minified CSS -->
             <link href="{{ asset('css/fonts.css') }}" rel="stylesheet" type="text/css">
@@ -63,7 +63,7 @@
                                 {{ app.request.locale == 'fr' ? '🇫🇷' }}
                             </a>
                             <div class="dropdown-menu" aria-labelledby="locale-switch">
-                                {% for locale,label in locale_labels %}
+                                {% for locale, label in locale_labels %}
                                     <a class="dropdown-item" href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({_locale: locale, change_locale: '1'})) }}">{{ label }}</a>
                                 {% endfor %}
                             </div>
@@ -79,7 +79,7 @@
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ path('home_index') }}">{{ 'nav.back_to_home'|trans }}</a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="{{ path('security_logout') }}">{{ 'nav.logout'|trans }}</a>
+                                    {{ logout_button('nav.logout'|trans, attr: {class: 'dropdown-item'}) }}
                                 </div>
                             </li>
                         {% else %}
@@ -142,7 +142,7 @@
 
         {% block javascripts %}
             {# Run `composer require symfony/webpack-encore-bundle` to start using Symfony UX #}
-            {#{ encore_entry_script_tags('app') }#}
+            {# { encore_entry_script_tags('app') } #}
 
             <script src="{{ asset('js/jquery.min.js') }}"></script>
             <script src="{{ asset('js/popper.min.js') }}"></script>

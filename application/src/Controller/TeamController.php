@@ -20,10 +20,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Exception\InvalidCsrfTokenException;
 
 #[Route(path: '/team', name: 'team_')]
 class TeamController extends AbstractController
@@ -57,15 +57,13 @@ class TeamController extends AbstractController
 
     #[Route(path: '/generate-join-token', name: 'generate_join_token', methods: ['POST'])]
     #[IsGranted('ROLE_PRINTER')]
+    #[IsCsrfTokenValid('team_generate_join_token', tokenKey: 'token')]
     public function generateJoinToken(
         EntityManagerInterface $entityManager,
-        CsrfTokenManagerInterface $csrfTokenManager,
         TokenGeneratorInterface $tokenGenerator,
-        Request $request,
+        ?InvalidCsrfTokenException $invalidCsrfToken = null,
     ): Response {
-        $token = new CsrfToken('team_generate_join_token', (string) $request->request->get('token'));
-
-        if (!$csrfTokenManager->isTokenValid($token)) {
+        if ($invalidCsrfToken) {
             $this->addFlash('danger', 'common.csrf_token_error');
 
             return $this->redirectToRoute('team_index');

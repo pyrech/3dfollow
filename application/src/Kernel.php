@@ -10,17 +10,17 @@
 namespace App;
 
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
-use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
 class Kernel extends BaseKernel
 {
-    use MicroKernelTrait { registerContainerConfiguration as baseRegisterContainerConfiguration; }
+    use MicroKernelTrait;
 
-    public function registerContainerConfiguration(LoaderInterface $loader): void
+    /**
+     * @return list<string> An array of allowed values for APP_ENV
+     */
+    private function getAllowedEnvs(): array
     {
-        $this->baseRegisterContainerConfiguration($loader);
-
-        $loader->load(__DIR__ . '/../config/packages/assets_version.php');
+        return ['prod', 'dev', 'test'];
     }
 }

@@ -20,8 +20,6 @@ final class Version20200301224205 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('ALTER TABLE filament ADD weight_used NUMERIC(10, 0) DEFAULT 0 NOT NULL');
         $this->addSql('ALTER TABLE filament ALTER COLUMN weight_used DROP DEFAULT');
     }
@@ -29,8 +27,6 @@ final class Version20200301224205 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('ALTER TABLE filament DROP weight_used');
     }
 }

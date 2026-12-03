@@ -20,8 +20,6 @@ final class Version20200226204005 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('CREATE TABLE users (id INT NOT NULL, username VARCHAR(180) NOT NULL, is_admin BOOLEAN NOT NULL, is_printer BOOLEAN NOT NULL, password VARCHAR(255) NOT NULL, PRIMARY KEY(id))');
         $this->addSql('CREATE UNIQUE INDEX uniq_1483a5e9f85e0677 ON users (username)');
 
@@ -44,8 +42,6 @@ final class Version20200226204005 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf('postgresql' !== $this->connection->getDatabasePlatform()->getName(), 'Migration can only be executed safely on \'postgresql\'.');
-
         $this->addSql('DROP TABLE users');
         $this->addSql('DROP TABLE print_item');
         $this->addSql('DROP TABLE filament');

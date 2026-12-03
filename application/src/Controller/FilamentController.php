@@ -19,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/filament', name: 'filament_')]
@@ -89,7 +90,10 @@ class FilamentController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(Request $request, Filament $filament): Response
+    #[IsCsrfTokenValid(static function (array $args, Request $request): string {
+        return 'filament-delete-' . $request->attributes->getString('id');
+    })]
+    public function delete(Filament $filament): Response
     {
         $this->assertOwner($filament);
 
@@ -97,10 +101,8 @@ class FilamentController extends AbstractController
             throw $this->createNotFoundException('Filament is not deletable');
         }
 
-        if ($this->isCsrfTokenValid('filament-delete-' . $filament->getId(), (string) $request->request->get('_token'))) {
-            $this->entityManager->remove($filament);
-            $this->entityManager->flush();
-        }
+        $this->entityManager->remove($filament);
+        $this->entityManager->flush();
 
         return $this->redirectToRoute('filament_index');
     }
