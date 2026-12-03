@@ -4,7 +4,7 @@
 # depend on the umask of the checkout (664 files with a 002 umask, 644 on the CI).
 # They are copied as late as possible, so that a cache miss only rebuilds cheap steps.
 
-FROM debian:13.7-slim AS php-base
+FROM debian:13.8-slim AS php-base
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -259,7 +259,7 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
 
 CMD ["sh", "-c", "exec /usr/sbin/php-fpm${PHP_VERSION}"]
 
-FROM nginx:1.29-alpine AS nginx
+FROM nginx:1.31-alpine AS nginx
 
 COPY nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
 
