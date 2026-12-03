@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../schema.json
+bugsnag:
+    api_key: '%env(BUGSNAG_API_KEY)%'
+    # The bundle maps the "prod" kernel environment to the "production" release stage
+    notify_release_stages: [production]
+    # Exact class names: subclasses are not discarded. Failed logins (bad credentials,
+    # too many attempts) never reach Bugsnag, the authenticator handles them.
+    discard_classes:
+        # Pages not found
+        - Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+        # Anonymous users sent to the login form, logged-in users without the required role
+        - Symfony\Component\Security\Core\Exception\AccessDeniedException
+        # Logout without a valid CSRF token
+        - Symfony\Component\Security\Core\Exception\LogoutException

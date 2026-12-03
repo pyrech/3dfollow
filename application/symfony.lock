@@ -1,4 +1,7 @@
 {
+    "bugsnag/bugsnag-symfony": {
+        "version": "v2.0.0"
+    },
     "composer/pcre": {
         "version": "1.0.0"
     },
