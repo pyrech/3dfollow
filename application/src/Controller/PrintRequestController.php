@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\IsGrantedContext;
 
 #[Route(path: '/print-request', name: 'print_request_')]
 class PrintRequestController extends AbstractController
@@ -63,7 +64,14 @@ class PrintRequestController extends AbstractController
     }
 
     #[Route(path: '/new/{id}', name: 'new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_TEAM_MEMBER')]
+    #[IsGranted(
+        // @phpstan-ignore argument.type (the subject is always the Team argument of the action)
+        static function (IsGrantedContext $context, Team $team): bool {
+            return $team->getMembers()->contains($context->user);
+        },
+        subject: 'team',
+        statusCode: 404,
+    )]
     public function new(Request $request, Team $team): Response
     {
         /** @var User $user */

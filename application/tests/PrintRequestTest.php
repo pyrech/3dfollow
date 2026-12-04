@@ -156,4 +156,41 @@ class PrintRequestTest extends WebTestCase
         $this->assertResponseUri($crawler, self::URL);
         */
     }
+
+    public function testLinkMustBeAnHttpUrl(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $user = $this->createUser('luke');
+        $team = $this->joinTeam($user);
+        $this->logIn($client, 'luke');
+
+        $client->request('GET', self::URL . '/new/' . $team->getId());
+
+        $crawler = $client->submitForm('common.action.save', [
+            'print_request[name]' => 'yolo request',
+            'print_request[link]' => 'javascript:alert(1)',
+            'print_request[quantity]' => 1,
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, self::URL . '/new/' . $team->getId());
+        $this->assertCount(1, $crawler->filter('.form-error-message'));
+    }
+
+    public function testCannotRequestInAnotherTeam(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $user = $this->createUser('luke');
+        $this->joinTeam($user);
+        $otherTeam = $this->createTeam($this->createUser('vader'));
+        $this->logIn($client, 'luke');
+
+        $client->request('GET', self::URL . '/new/' . $otherTeam->getId());
+
+        $this->assertResponseStatusCodeSame(404);
+    }
 }

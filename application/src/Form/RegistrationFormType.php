@@ -34,6 +34,8 @@ class RegistrationFormType extends AbstractType
                     new NotBlank(
                         message: 'validation.username_required',
                     ),
+                    // Length of the User::$username column
+                    new Length(max: 180),
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [

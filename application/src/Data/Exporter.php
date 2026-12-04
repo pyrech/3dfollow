@@ -24,8 +24,11 @@ class Exporter
 
     public function export(User $user): string
     {
-        $date = new \DateTime();
-        $name = \sprintf('%s/3dfollow-export-%s-%s.zip', sys_get_temp_dir(), $user->getUsername(), $date->format('Ymd-His'));
+        $name = tempnam(sys_get_temp_dir(), '3dfollow-export-');
+
+        if (false === $name) {
+            throw new \RuntimeException('Could not create the archive file.');
+        }
 
         $archive = $this->buildArchive($name);
 
@@ -44,7 +47,8 @@ class Exporter
     {
         $archive = new \ZipArchive();
 
-        if (true !== $archive->open($name, \ZipArchive::CREATE)) {
+        // tempnam() creates an empty file, which ZipArchive refuses to open without OVERWRITE
+        if (true !== $archive->open($name, \ZipArchive::OVERWRITE)) {
             throw new \RuntimeException('Could not generate archive.');
         }
 
@@ -70,9 +74,9 @@ class Exporter
             throw new \RuntimeException('Fail to fopen csv');
         }
 
-        fputcsv($fd, array_keys($data[0]));
+        fputcsv($fd, array_keys($data[0]), escape: '');
         foreach ($data as $row) {
-            fputcsv($fd, $row);
+            fputcsv($fd, $row, escape: '');
         }
 
         rewind($fd);
