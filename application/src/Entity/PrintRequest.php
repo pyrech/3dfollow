@@ -28,6 +28,7 @@ class PrintRequest
     private ?string $name = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[Assert\Url]
     private ?string $link = null;
 
     #[ORM\Column(type: 'text', nullable: true)]

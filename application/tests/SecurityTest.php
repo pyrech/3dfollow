@@ -117,4 +117,42 @@ class SecurityTest extends WebTestCase
 
         $this->assertResponseUri($crawler, self::LOGIN_URL);
     }
+
+    public function testRegisterWithTooLongUsername(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $client->request('GET', self::REGISTER_URL);
+
+        $crawler = $client->submitForm('registration.register.form.submit', [
+            'registration_form[username]' => str_repeat('a', 181),
+            'registration_form[plainPassword]' => 'azerty',
+            'registration_form[isPrinter]' => 1,
+            'registration_form[agreeTerms]' => 1,
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, self::REGISTER_URL);
+        $this->assertCount(1, $crawler->filter('.form-error-message'));
+    }
+
+    public function testRegisterIsRateLimited(): void
+    {
+        $client = static::createClient();
+        // The limiter state is kept in the filesystem cache, so it survives between test runs
+        static::getContainer()->get('cache.rate_limiter')->clear();
+        // A dedicated IP, so the other tests do not share this counter
+        $server = ['REMOTE_ADDR' => '192.0.2.1'];
+
+        for ($i = 0; $i < 10; ++$i) {
+            $client->request('POST', self::REGISTER_URL, server: $server);
+
+            $this->assertResponseIsSuccessful();
+        }
+
+        $client->request('POST', self::REGISTER_URL, server: $server);
+
+        $this->assertResponseStatusCodeSame(429);
+    }
 }

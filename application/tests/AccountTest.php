@@ -66,4 +66,19 @@ class AccountTest extends WebTestCase
         $this->assertSelectorTextContains('.alert-success', 'account.index.flash.success');
         $this->assertCount(0, $crawler->filter('.form-error-message'));
     }
+
+    public function testExportDataWithSlashInUsername(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $this->createUser('luke/../../yolo');
+        $this->logIn($client, 'luke/../../yolo');
+
+        $client->request('GET', self::URL . '/export-data');
+        $client->submitForm('account.export_data.button_submit');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'application/zip');
+    }
 }

@@ -39,6 +39,8 @@ class AccountType extends AbstractType
                 'label' => 'account.index.form.username.label',
                 'constraints' => [
                     new NotBlank(message: 'validation.username_required'),
+                    // Length of the User::$username column
+                    new Length(max: 180),
                 ],
             ])
             ->add('isPrinter', ChoiceType::class, [
