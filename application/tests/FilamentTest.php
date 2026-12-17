@@ -9,6 +9,7 @@
 
 namespace App\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class FilamentTest extends WebTestCase
@@ -126,5 +127,35 @@ class FilamentTest extends WebTestCase
         $client->request('GET', self::URL);
 
         $this->assertSelectorTextContains('td', 'laser filament');
+    }
+
+    #[DataProvider('provideTooLowWeights')]
+    public function testWeightMustBeAtLeastOneGram(string $weight): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $filament = $this->createFilament('laser filament', $this->createUser('luke'));
+        $this->logIn($client, 'luke');
+
+        $url = self::URL . '/' . $filament->getId() . '/edit';
+        $client->request('GET', $url);
+
+        $crawler = $client->submitForm('common.action.save', [
+            'filament[weight]' => $weight,
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, $url);
+        $this->assertCount(1, $crawler->filter('.form-error-message'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideTooLowWeights(): iterable
+    {
+        yield 'zero' => ['0'];
+        yield 'rounded to zero by the database' => ['0.4'];
     }
 }

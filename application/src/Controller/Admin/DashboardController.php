@@ -15,9 +15,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+#[IsGranted('ROLE_ADMIN')]
 class DashboardController extends AbstractDashboardController
 {
     public function configureDashboard(): Dashboard
@@ -42,7 +43,6 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(ChangelogCrudController::class, 'Changelog', 'fas fa-book');
     }
 
-    #[Route(path: '/admin')]
     public function index(): Response
     {
         return $this->redirect(
