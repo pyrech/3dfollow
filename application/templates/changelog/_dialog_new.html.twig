@@ -34,7 +34,7 @@
         $('#dialog-latest-changes')
           .modal('show')
           .on('hide.bs.modal', function (e) {
-            $.post('{{ path('changelog_update_seen') }}');
+            $.post('{{ path('changelog_update_seen') }}', {_token: '{{ csrf_token('changelog_update_seen') }}'});
           })
         ;
       });
