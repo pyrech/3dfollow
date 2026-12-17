@@ -10,14 +10,17 @@
 namespace App\Form;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * @extends AbstractType<User>
@@ -29,11 +32,15 @@ class AccountType extends AbstractType
      */
     public function __construct(
         private readonly array $localeLabels,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var User $user */
+        $user = $options['user'];
+
         $builder
             ->add('username', null, [
                 'label' => 'account.index.form.username.label',
@@ -41,6 +48,14 @@ class AccountType extends AbstractType
                     new NotBlank(message: 'validation.username_required'),
                     // Length of the User::$username column
                     new Length(max: 180),
+                    // The form is not bound to the User, so its UniqueEntity constraint is not checked
+                    new Callback(function (?string $username, ExecutionContextInterface $context) use ($user): void {
+                        $existingUser = $this->userRepository->findOneBy(['username' => $username]);
+
+                        if ($existingUser && $existingUser !== $user) {
+                            $context->addViolation('validation.username_existing');
+                        }
+                    }),
                 ],
             ])
             ->add('isPrinter', ChoiceType::class, [
@@ -99,5 +114,7 @@ class AccountType extends AbstractType
 
             return $groups;
         });
+        $resolver->setRequired('user');
+        $resolver->setAllowedTypes('user', User::class);
     }
 }
