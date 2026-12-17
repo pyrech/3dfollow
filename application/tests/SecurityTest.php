@@ -67,9 +67,9 @@ class SecurityTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseUri($crawler, self::REGISTER_URL);
-        $this->assertSelectorTextContains('.form-group:nth-of-type(1) .form-error-message', 'validation.username_required');
-        $this->assertSelectorTextContains('.form-group:nth-of-type(2) .form-error-message', 'validation.password_required');
-        $this->assertSelectorTextContains('.form-group:nth-of-type(4) .form-error-message', 'validation.accept_terms');
+        $this->assertSelectorTextContains('div.form-group:nth-of-type(1) .form-error-message', 'validation.username_required');
+        $this->assertSelectorTextContains('div.form-group:nth-of-type(2) .form-error-message', 'validation.password_required');
+        $this->assertSelectorTextContains('div.form-group:nth-of-type(3) .form-error-message', 'validation.accept_terms');
 
         $crawler = $client->submitForm('registration.register.form.submit', [
             'registration_form[username]' => 'yoda',
