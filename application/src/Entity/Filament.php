@@ -32,7 +32,8 @@ class Filament
      */
     #[ORM\Column(type: 'decimal', precision: 10, scale: 0)]
     #[Assert\NotBlank]
-    #[Assert\PositiveOrZero]
+    // The column has no decimals, so a lower weight is rounded to 0
+    #[Assert\GreaterThanOrEqual(value: 1)]
     private ?string $weight = null;
 
     /**
@@ -240,6 +241,11 @@ class Filament
 
     public function computeUsagePercentage(): float
     {
+        // Rows saved before the minimum weight was validated
+        if (0.0 === (float) $this->weight) {
+            return 0.0;
+        }
+
         $usedWeight = (float) $this->weightUsed;
 
         foreach ($this->getPrintObjects() as $printObject) {
