@@ -67,6 +67,38 @@ class AccountTest extends WebTestCase
         $this->assertCount(0, $crawler->filter('.form-error-message'));
     }
 
+    public function testUpdateWithExistingUsername(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $this->createUser('yoda');
+        $this->createUser('luke');
+        $this->logIn($client, 'luke');
+
+        $client->request('GET', self::URL);
+
+        $crawler = $client->submitForm('common.action.save', [
+            'account[username]' => 'yoda',
+            'account[oldPassword]' => 'azerty',
+            'account[newPassword]' => 'foobar',
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseUri($crawler, self::URL);
+        $this->assertCount(1, $crawler->filter('.form-error-message'));
+        $this->assertSelectorTextContains('.form-error-message', 'validation.username_existing');
+
+        // The user is still logged in, with the same username and password
+        $client->request('GET', self::URL);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertInputValueSame('account[username]', 'luke');
+
+        $client->restart();
+        $this->logIn($client, 'luke');
+    }
+
     public function testExportDataWithSlashInUsername(): void
     {
         $client = static::createClient();

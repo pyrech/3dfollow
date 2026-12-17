@@ -44,6 +44,8 @@ class AccountController extends AbstractController
             'username' => $user->getUsername(),
             'isPrinter' => $user->getIsPrinter(),
             'defaultLocale' => $user->getDefaultLocale(),
+        ], [
+            'user' => $user,
         ]);
         $form->handleRequest($request);
 
