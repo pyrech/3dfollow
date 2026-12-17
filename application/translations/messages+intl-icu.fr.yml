@@ -394,6 +394,9 @@ team:
         meta_title: Rejoindre un groupe | 3D Follow
         page_title: Vous êtes invité à rejoindre le groupe de {username}
         section:
+            confirm:
+                content: Le propriétaire du groupe verra votre nom d'utilisateur et les demandes que vous enverrez au groupe.
+                cta: Rejoindre le groupe
             login:
                 content: Si vous avez déjà un compte, connectez-vous pour rejoindre le groupe.
                 cta: Me connecter

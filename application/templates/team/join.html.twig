@@ -4,18 +4,26 @@
 {% block page_title %}{{ 'team.join.page_title'|trans({username: team.creator.username}) }}{% endblock %}
 
 {% block page_body %}
-    <div class="row">
-        <div class="col-md-6">
-            <div class="rounded border p-4 text-center h-100">
-                <p>{{ 'team.join.section.login.content'|trans|raw }}</p>
-                <a href="{{ path('security_login') }}" class="btn btn-outline-primary">{{ 'team.join.section.login.cta'|trans }}</a>
+    {% if app.user %}
+        <form method="post" class="rounded border p-4 text-center">
+            <p>{{ 'team.join.section.confirm.content'|trans }}</p>
+            <input type="hidden" name="_token" value="{{ csrf_token('team_confirm_join') }}">
+            <button type="submit" class="btn btn-primary">{{ 'team.join.section.confirm.cta'|trans }}</button>
+        </form>
+    {% else %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="rounded border p-4 text-center h-100">
+                    <p>{{ 'team.join.section.login.content'|trans|raw }}</p>
+                    <a href="{{ path('security_login') }}" class="btn btn-outline-primary">{{ 'team.join.section.login.cta'|trans }}</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="rounded border p-4 text-center h-100">
+                    <p>{{ 'team.join.section.register.content'|trans|raw }}</p>
+                    <a href="{{ path('registration_register') }}" class="btn btn-primary">{{ 'team.join.section.register.cta'|trans }}</a>
+                </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="rounded border p-4 text-center h-100">
-                <p>{{ 'team.join.section.register.content'|trans|raw }}</p>
-                <a href="{{ path('registration_register') }}" class="btn btn-primary">{{ 'team.join.section.register.cta'|trans }}</a>
-            </div>
-        </div>
-    </div>
+    {% endif %}
 {% endblock %}
