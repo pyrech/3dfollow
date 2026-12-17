@@ -85,14 +85,38 @@ class TeamController extends AbstractController
         return $this->redirectToRoute('team_index');
     }
 
-    #[Route(path: '/join/{token}', name: 'join')]
+    #[Route(path: '/join/{token}', name: 'join', methods: ['GET'])]
     public function join(
         TeamRepository $repository,
         InvitationManager $invitationManager,
         Request $request,
         string $token,
     ): Response {
-        /** @var User|null $user */
+        $team = $repository->findOneByJoinToken($token);
+
+        if (!$team) {
+            throw $this->createNotFoundException('Unknown token');
+        }
+
+        if (!$this->getUser()) {
+            $invitationManager->prepareToJoin($request, $team);
+        }
+
+        return $this->render('team/join.html.twig', [
+            'team' => $team,
+        ]);
+    }
+
+    #[Route(path: '/join/{token}', name: 'confirm_join', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    #[IsCsrfTokenValid('team_confirm_join')]
+    public function confirmJoin(
+        TeamRepository $repository,
+        InvitationManager $invitationManager,
+        Request $request,
+        string $token,
+    ): Response {
+        /** @var User $user */
         $user = $this->getUser();
 
         $team = $repository->findOneByJoinToken($token);
@@ -101,16 +125,8 @@ class TeamController extends AbstractController
             throw $this->createNotFoundException('Unknown token');
         }
 
-        if ($user) {
-            $invitationManager->join($request, $user, $team);
+        $invitationManager->join($request, $user, $team);
 
-            return $this->redirectToRoute('dashboard_index');
-        }
-
-        $invitationManager->prepareToJoin($request, $team);
-
-        return $this->render('team/join.html.twig', [
-            'team' => $team,
-        ]);
+        return $this->redirectToRoute('dashboard_index');
     }
 }

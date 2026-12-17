@@ -394,6 +394,9 @@ team:
         meta_title: Join a group | 3D Follow
         page_title: You are invited to join {username}'s group
         section:
+            confirm:
+                content: The owner of the group will see your username and the print requests you send to the group.
+                cta: Join the group
             login:
                 content: If you already have an account, log in to join the group.
                 cta: Log in

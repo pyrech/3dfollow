@@ -112,8 +112,16 @@ class TeamTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(404);
 
-        // Existing user 2 join with second link
+        // Opening the second link is not enough to join
         $crawler = $client->request('GET', $joinLink2);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame($joinLink2, $crawler->getUri());
+        $this->assertSelectorTextContains('h1', 'team.join.page_title');
+        $this->assertCount(0, $this->getUser('yoda')->getTeams());
+
+        // Existing user 2 confirm
+        $crawler = $client->submitForm('team.join.section.confirm.cta');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseUri($crawler, '/dashboard');
@@ -121,7 +129,8 @@ class TeamTest extends WebTestCase
         $this->assertSelectorTextContains('div.alert', 'team.join.flash.success');
 
         // Existing user 2 re-join
-        $crawler = $client->request('GET', $joinLink2);
+        $client->request('GET', $joinLink2);
+        $crawler = $client->submitForm('team.join.section.confirm.cta');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseUri($crawler, '/dashboard');
@@ -194,6 +203,23 @@ class TeamTest extends WebTestCase
         $this->assertSelectorTextContains('tr:nth-of-type(2) > td:nth-of-type(2)', '0');
         $this->assertSelectorTextContains('tr:nth-of-type(3) > td:nth-of-type(1)', 'r2d2');
         $this->assertSelectorTextContains('tr:nth-of-type(3) > td:nth-of-type(2)', '0');
+    }
+
+    public function testJoinRequiresValidCsrfToken(): void
+    {
+        $client = static::createClient();
+        $client->followRedirects();
+
+        $team = $this->createTeam($this->createUser('luke'), flush: false);
+        $team->setJoinToken('join-token');
+        static::getContainer()->get('doctrine')->getManager()->flush();
+        $this->createUser('yoda');
+        $this->logIn($client, 'yoda');
+
+        $client->request('POST', self::URL . '/join/join-token', ['_token' => 'invalid']);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertCount(0, $this->getUser('yoda')->getTeams());
     }
 
     public function testRequests(): void
